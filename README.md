@@ -1,0 +1,1 @@
+A crypto tracker app created with Symfony, MongoDB, Tailwind CSS and a few other technologies. It allows the user to track their crypto portfolio, see current market data and prices. You can check out a live demo at https://cryptocointracker.app, currently there is no email validation so you can use a dummy address for registaion.
