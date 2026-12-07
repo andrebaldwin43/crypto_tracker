@@ -16,7 +16,11 @@
             {% endif %}
 
             <a href="{{ path('add_crypto') }}" class="{{ app.current_route == 'add_crypto' ? 'active' : '' }}">
-                Add Crypto
+                Add
+            </a>
+
+            <a href="{{ path('list_crypto') }}" class="{{ app.current_route == 'list_crypto' ? 'active' : '' }}">
+                List
             </a>
 
             <a href="{{ path('app_account') }}" class="{{ app.current_route == 'app_account' ? 'active' : '' }}">
