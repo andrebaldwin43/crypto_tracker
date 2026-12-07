@@ -82,6 +82,21 @@ class CryptoType extends AbstractType
 
                 $crypto->setUser($user);
         });
+
+        // Set the selected crypto choice based on the existing data when editing a crypto entry
+        $builder->addEventListener(FormEvents::POST_SET_DATA, function (FormEvent $event): void {
+            $crypto = $event->getData();
+            if (!$crypto instanceof Crypto || $crypto->getCryptoCurrency() === null) {
+                return;
+            }
+
+            foreach ($this->cryptoChoices as $key => $coin) {
+                if ($coin['cryptoCurrency'] === $crypto->getCryptoCurrency()) {
+                    $event->getForm()->get('crypto')->setData($key);
+                    break;
+                }
+            }
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

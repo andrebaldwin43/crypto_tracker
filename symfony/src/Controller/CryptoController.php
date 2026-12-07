@@ -17,13 +17,19 @@ use Doctrine\ODM\MongoDB\DocumentManager;
 
 class CryptoController extends AbstractController
 {
+    private array $cryptoChoices;
+
+    public function __construct(
+        #[Autowire('%app.crypto%')] array $cryptoChoices,
+        private DocumentManager $documentManager,
+    ) {
+        $this->cryptoChoices = $cryptoChoices;
+    }
+
     #[Route('/add', name: 'add_crypto')]
     #[IsGranted('ROLE_USER')]
-    public function addCrypto(
-        Request $request,
-        DocumentManager $documentManager,
-        #[Autowire('%app.crypto%')] array $cryptoChoices,
-    ): Response {
+    public function addCrypto(Request $request): Response 
+    {
         $user = $this->getUser();
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException('A user account is required to add cryptocurrency.');
@@ -36,11 +42,11 @@ class CryptoController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $key = $form->get('crypto')->getData();
-            $coin = $cryptoChoices[$key];
+            $coin = $this->cryptoChoices[$key];
             $crypto->setCoin($coin['name'], $coin['cryptoCurrency']);
 
-            $documentManager->persist($crypto);
-            $documentManager->flush();
+            $this->documentManager->persist($crypto);
+            $this->documentManager->flush();
 
             return $this->redirectToRoute('app_dashboard');
         }
@@ -49,4 +55,72 @@ class CryptoController extends AbstractController
             'form' => $form->createView(),
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
+
+    #[Route('/list', name: 'list_crypto')]
+    #[IsGranted('ROLE_USER')]
+    public function listCrypto(): Response 
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('A user account is required to view cryptocurrencies.');
+        }
+
+        $cryptos = $this->documentManager->getRepository(Crypto::class)->findBy(['user' => $user]);
+
+        return $this->render('crypto/list.html.twig', [
+            'cryptos' => $cryptos,
+        ]);
+    }
+
+    #[Route('/edit/{id}', name: 'edit_crypto')]
+    #[IsGranted('ROLE_USER')]
+    public function editCrypto(string $id, Request $request): Response 
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('A user account is required to edit cryptocurrency.');
+        }
+
+        $crypto = $this->documentManager->getRepository(Crypto::class)->find($id);
+        if (!$crypto || $crypto->getUser() !== $user) {
+            throw $this->createNotFoundException('Cryptocurrency not found.');
+        }
+
+        $form = $this->createForm(CryptoType::class, $crypto);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $key = $form->get('crypto')->getData();
+            $coin = $this->cryptoChoices[$key];
+            $crypto->setCoin($coin['name'], $coin['cryptoCurrency']);
+
+            $this->documentManager->flush();
+
+            return $this->redirectToRoute('list_crypto');
+        }
+
+        return $this->render('crypto/edit.html.twig', [
+            'form' => $form->createView(),
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    #[Route('/delete/{id}', name: 'delete_crypto')]
+    #[IsGranted('ROLE_USER')]
+    public function deleteCrypto(string $id): Response 
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('A user account is required to delete cryptocurrency.');
+        }
+
+        $crypto = $this->documentManager->getRepository(Crypto::class)->find($id);
+        if ($crypto && $crypto->getUser() === $user) {
+            $this->documentManager->remove($crypto);
+            $this->documentManager->flush();
+        }
+
+        return $this->redirectToRoute('list_crypto');
+    }
+
+
 }

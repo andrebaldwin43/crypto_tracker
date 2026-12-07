@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'form/tailwind_custom_theme.html.twig' %}
+
+{% block body %}
+    {% include '_partials/_form.html.twig' with {heading: 'Edit Crypto', submit_label: 'Save Changes'} %}
+{% endblock %}
