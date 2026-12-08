@@ -67,6 +67,24 @@ docker-compose down
 docker-compose down -v
 ```
 
+## Tests
+
+From the `symfony` directory, install the development dependencies with
+`composer install`, then run `php bin/phpunit`. The service and form tests use
+fake API responses and do not call CoinMarketCap.
+
+The ownership tests require a separate MongoDB instance and are skipped unless
+`TEST_MONGODB_URI` is set. For example, with an isolated local test instance:
+
+```bash
+TEST_MONGODB_URI='mongodb://127.0.0.1:27017' php bin/phpunit
+```
+
+Never point this variable at production. The tests use the
+`crypto_tracker_test` database and clean up only the documents they create.
+The browser tests also require frontend assets; run `npm ci && npm run build`
+after installing Composer dependencies.
+
 ## Environment Configuration
 
 Edit the `.env.docker` file or pass environment variables via `.env.local`:
