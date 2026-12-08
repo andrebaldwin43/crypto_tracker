@@ -71,19 +71,13 @@ docker-compose down -v
 
 From the `symfony` directory, install the development dependencies with
 `composer install`, then run `php bin/phpunit`. The service and form tests use
-fake API responses and do not call CoinMarketCap.
+fake API responses and do not call CoinMarketCap or require MongoDB.
 
-The ownership tests require a separate MongoDB instance and are skipped unless
-`TEST_MONGODB_URI` is set. For example, with an isolated local test instance:
+Alternatively, from the project root, run the tests in the PHP container:
 
 ```bash
-TEST_MONGODB_URI='mongodb://127.0.0.1:27017' php bin/phpunit
+docker compose -f docker/docker-compose.yaml exec php php bin/phpunit
 ```
-
-Never point this variable at production. The tests use the
-`crypto_tracker_test` database and clean up only the documents they create.
-The browser tests also require frontend assets; run `npm ci && npm run build`
-after installing Composer dependencies.
 
 ## Environment Configuration
 
