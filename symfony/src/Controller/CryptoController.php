@@ -104,13 +104,17 @@ class CryptoController extends AbstractController
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    #[Route('/delete/{id}', name: 'delete_crypto')]
+    #[Route('/delete/{id}', name: 'delete_crypto', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function deleteCrypto(string $id): Response 
+    public function deleteCrypto(string $id, Request $request): Response
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException('A user account is required to delete cryptocurrency.');
+        }
+
+        if (!$this->isCsrfTokenValid('delete'.$id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
         $crypto = $this->documentManager->getRepository(Crypto::class)->find($id);
