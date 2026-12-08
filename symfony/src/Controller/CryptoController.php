@@ -58,17 +58,28 @@ class CryptoController extends AbstractController
 
     #[Route('/list', name: 'list_crypto')]
     #[IsGranted('ROLE_USER')]
-    public function listCrypto(): Response 
+    public function listCrypto(Request $request): Response
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException('A user account is required to view cryptocurrencies.');
         }
 
-        $cryptos = $this->documentManager->getRepository(Crypto::class)->findBy(['user' => $user]);
+        $repository = $this->documentManager->getRepository(Crypto::class);
+        $total = $repository->createQueryBuilder()
+            ->field('user')->equals($user)
+            ->count()
+            ->getQuery()
+            ->execute();
+        $pageSize  = 10;
+        $pageCount = max(1, (int) ceil($total / $pageSize));
+        $page      = min(max(1, $request->query->getInt('page', 1)), $pageCount);
+        $cryptos   = $repository->findBy(['user' => $user], ['id' => 'ASC'], $pageSize, ($page - 1) * $pageSize);
 
         return $this->render('crypto/list.html.twig', [
-            'cryptos' => $cryptos,
+            'cryptos'   => $cryptos,
+            'page'      => $page,
+            'pageCount' => $pageCount,
         ]);
     }
 

@@ -24,7 +24,9 @@
                         {% endif %}
                     </p>
                 {% else %}
-                    {% include '_partials/_cryptoHoldingsCard.html.twig' with {'cryptoData': cryptoData} %}
+                    <div class="max-h-70 overflow-y-auto" role="region" aria-label="Cryptocurrency holdings" tabindex="0">
+                        {% include '_partials/_cryptoHoldingsCard.html.twig' with {'cryptoData': cryptoData} %}
+                    </div>
                 {% endif %}
             </div>
         </div>
