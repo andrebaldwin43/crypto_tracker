@@ -23,6 +23,7 @@
                         <td class="p-3 whitespace-nowrap">
                             <a class="text-blue-700 hover:underline" href="{{ path('edit_crypto', {'id': crypto.id}) }}">Edit</a>
                             <form method="post" action="{{ path('delete_crypto', {'id': crypto.id}) }}" class="inline" data-controller="delete-confirmation" data-action="turbo:before-cache@document->delete-confirmation#close">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ crypto.id) }}">
                                 <button type="button" class="ml-3 text-red-700 hover:underline" data-action="delete-confirmation#open">Delete</button>
                                 <dialog class="m-auto w-full max-w-md rounded-xl bg-white p-6 text-left whitespace-normal shadow-xl backdrop:bg-black/50" aria-labelledby="delete-title-{{ crypto.id }}" aria-describedby="delete-description-{{ crypto.id }}" data-delete-confirmation-target="dialog">
                                     <h2 id="delete-title-{{ crypto.id }}" class="text-xl font-bold">Delete cryptocurrency?</h2>
