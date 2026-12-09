@@ -28,7 +28,9 @@ services:
     volumes:
       - certbot_webroot:/var/www/certbot
       - letsencrypt:/etc/letsencrypt
-
+environment:
+      - APP_ENV=prod
+      
 volumes:
   certbot_webroot:
   letsencrypt:
