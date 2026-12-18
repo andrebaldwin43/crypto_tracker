@@ -6,6 +6,8 @@ services:
     working_dir: /var/www/html
     volumes:
       - ../symfony:/var/www/html
+    environment:
+      - APP_ENV=prod
     restart: unless-stopped
 
   nginx:
@@ -28,9 +30,7 @@ services:
     volumes:
       - certbot_webroot:/var/www/certbot
       - letsencrypt:/etc/letsencrypt
-environment:
-      - APP_ENV=prod
-      
+
 volumes:
   certbot_webroot:
   letsencrypt:
