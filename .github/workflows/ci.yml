@@ -12,6 +12,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    env:
+      APP_ENV: test
+      MONGODB_URI: mongodb://127.0.0.1:27017
+      MONGODB_DB: crypto_tracker_test
+
     defaults:
       run:
         working-directory: symfony
@@ -25,6 +30,9 @@ jobs:
           php-version: '8.2'
           extensions: mongodb
           coverage: none
+
+      - name: Prepare test environment
+        run: touch .env
 
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist
