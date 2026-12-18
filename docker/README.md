@@ -67,6 +67,25 @@ docker-compose down
 docker-compose down -v
 ```
 
+## Production deployment
+
+The CI workflow deploys pushes to `master` only after tests pass when the
+repository variable `PRODUCTION_DEPLOY_ENABLED` is `true`. The `production`
+environment must require reviewer approval and restrict deployments to
+`master`.
+
+The deployment uses GitHub OIDC and Systems Manager in `us-east-2`. Configure
+the production environment secrets `AWS_DEPLOY_ROLE_ARN` and `AWS_INSTANCE_ID`
+and keep the EC2 instance registered as an online Systems Manager managed
+node. The role needs permission to send `AWS-RunShellScript` to that instance
+and read command status. It must trust only this repository's `production`
+environment.
+
+The deployment runs as `ec2-user` and requires `~/crypto_tracker` on the EC2
+instance. Changes to PHP dependencies or Docker configuration still require
+manual deployment. If the workflow times out, check the Systems Manager
+command status before retrying.
+
 ## Tests
 
 From the `symfony` directory, install the development dependencies with
